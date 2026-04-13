@@ -6,6 +6,9 @@ let package = Package(
     platforms: [
         .macOS(.v13)
     ],
+    dependencies: [
+        .package(url: "https://github.com/swiftlang/swift-testing.git", from: "0.8.0"),
+    ],
     targets: [
         .executableTarget(
             name: "CalendarBar",
@@ -18,7 +21,10 @@ let package = Package(
         ),
         .testTarget(
             name: "CalendarBarTests",
-            dependencies: ["CalendarBar"],
+            dependencies: [
+                "CalendarBar",
+                .product(name: "Testing", package: "swift-testing"),
+            ],
             path: "Tests/CalendarBarTests"
         ),
     ]
