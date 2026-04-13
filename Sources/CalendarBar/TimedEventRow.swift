@@ -3,6 +3,13 @@ import SwiftUI
 struct TimedEventRow: View {
     let event: CalendarEvent
     let isAlternate: Bool
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var timeColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.4, green: 0.75, blue: 0.9)   // light teal for dark mode
+            : Color(red: 0.0, green: 0.4, blue: 0.55)    // dark teal for light mode
+    }
 
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -14,7 +21,7 @@ struct TimedEventRow: View {
         HStack(spacing: 8) {
             Text(Self.timeFormatter.string(from: event.startDate))
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.accentColor)
+                .foregroundColor(timeColor)
                 .monospacedDigit()
 
             Text("→")
@@ -23,7 +30,7 @@ struct TimedEventRow: View {
 
             Text(Self.timeFormatter.string(from: event.endDate))
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.accentColor)
+                .foregroundColor(timeColor)
                 .monospacedDigit()
 
             Text(event.title)

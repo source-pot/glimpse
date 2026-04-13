@@ -10,6 +10,14 @@ final class StatusItemManager {
     init(calendarService: CalendarService) {
         self.calendarService = calendarService
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+
+        if let button = statusItem.button {
+            let image = NSImage(systemSymbolName: "calendar", accessibilityDescription: "Calendar")
+            image?.isTemplate = true
+            button.image = image
+            button.imagePosition = .imageLeading
+        }
+
         updateMenuBarText()
     }
 
@@ -54,11 +62,11 @@ final class StatusItemManager {
 
     nonisolated static func countdownText(for title: String, timeUntil seconds: TimeInterval) -> String {
         if seconds <= 0 {
-            return "🗓 \(title) (now)"
+            return "\(title) (now)"
         }
 
         if seconds < 60 {
-            return "🗓 \(title) in <1m"
+            return "\(title) in <1m"
         }
 
         let totalMinutes = Int(round(seconds / 60))
@@ -66,19 +74,19 @@ final class StatusItemManager {
         let minutes = totalMinutes % 60
 
         if hours == 0 {
-            return "🗓 \(title) in \(minutes)m"
+            return "\(title) in \(minutes)m"
         } else if minutes == 0 {
-            return "🗓 \(title) in \(hours)h"
+            return "\(title) in \(hours)h"
         } else {
-            return "🗓 \(title) in \(hours)h \(minutes)m"
+            return "\(title) in \(hours)h \(minutes)m"
         }
     }
 
     nonisolated static func noMoreEventsText() -> String {
-        "🗓 No more events"
+        "No more events"
     }
 
     nonisolated static func noEventsTodayText() -> String {
-        "🗓 No events today"
+        "No events today"
     }
 }
