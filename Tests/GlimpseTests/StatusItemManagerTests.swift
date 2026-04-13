@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import CalendarBar
+@testable import Glimpse
 
 @Test func testCountdownMinutesOnly() {
     let text = StatusItemManager.countdownText(

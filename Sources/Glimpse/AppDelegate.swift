@@ -17,7 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItemManager?.button?.target = self
         statusItemManager?.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
-        contextMenu.addItem(NSMenuItem(title: "Quit CalendarBar", action: #selector(quitApp), keyEquivalent: "q"))
+        contextMenu.addItem(NSMenuItem(title: "Quit Glimpse", action: #selector(quitApp), keyEquivalent: "q"))
 
         Task {
             await calendarService.requestAccess()

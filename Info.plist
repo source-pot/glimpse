@@ -3,20 +3,20 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>CalendarBar</string>
+    <string>Glimpse</string>
     <key>CFBundleIdentifier</key>
-    <string>uk.co.raviga.calendarbar</string>
+    <string>uk.co.raviga.glimpse</string>
     <key>CFBundleVersion</key>
     <string>1.0</string>
     <key>CFBundleShortVersionString</key>
     <string>1.0</string>
     <key>CFBundleExecutable</key>
-    <string>CalendarBar</string>
+    <string>Glimpse</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSCalendarsUsageDescription</key>
-    <string>CalendarBar needs access to your calendars to display today's events in the menu bar.</string>
+    <string>Glimpse needs access to your calendars to display today's events in the menu bar.</string>
 </dict>
 </plist>

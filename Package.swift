@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "CalendarBar",
+    name: "Glimpse",
     platforms: [
         .macOS(.v13)
     ],
@@ -11,8 +11,8 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "CalendarBar",
-            path: "Sources/CalendarBar",
+            name: "Glimpse",
+            path: "Sources/Glimpse",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("EventKit"),
@@ -20,12 +20,12 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "CalendarBarTests",
+            name: "GlimpseTests",
             dependencies: [
-                "CalendarBar",
+                "Glimpse",
                 .product(name: "Testing", package: "swift-testing"),
             ],
-            path: "Tests/CalendarBarTests"
+            path: "Tests/GlimpseTests"
         ),
     ]
 )
