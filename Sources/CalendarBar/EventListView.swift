@@ -57,16 +57,11 @@ struct EventListView: View {
     }
 
     private func openEvent(_ event: CalendarEvent) {
-        if let externalID = event.calendarItemExternalID,
-           let url = URL(string: "https://calendar.google.com/calendar/event?eid=\(externalID)") {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy/MM/dd"
+        let dateStr = dateFormatter.string(from: event.startDate)
+        if let url = URL(string: "https://calendar.google.com/calendar/r/day/\(dateStr)") {
             NSWorkspace.shared.open(url)
-        } else {
-            let dateFormatter = DateFormatter()
-            dateFormatter.dateFormat = "yyyy/MM/dd"
-            let dateStr = dateFormatter.string(from: event.startDate)
-            if let url = URL(string: "https://calendar.google.com/calendar/r/day/\(dateStr)") {
-                NSWorkspace.shared.open(url)
-            }
         }
     }
 }
