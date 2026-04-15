@@ -1,14 +1,18 @@
 import AppKit
 import SwiftUI
+import UserNotifications
+import EventKit
 
 @MainActor
-class AppDelegate: NSObject, NSApplicationDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private var statusItemManager: StatusItemManager?
     private let calendarService = CalendarService()
+    private lazy var notificationScheduler = NotificationScheduler(store: calendarService.store)
     private var panel: NSPanel?
     private let contextMenu = NSMenu()
     private var refreshTimer: Timer?
     private var clickOutsideMonitor: Any?
+    private var eventStoreChangedObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItemManager = StatusItemManager(calendarService: calendarService)
@@ -19,15 +23,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         contextMenu.addItem(NSMenuItem(title: "Quit Glimpse", action: #selector(quitApp), keyEquivalent: "q"))
 
+        UNUserNotificationCenter.current().delegate = self
+
         Task {
             await calendarService.requestAccess()
+            await notificationScheduler.requestAuthorization()
             statusItemManager?.startUpdating()
+            notificationScheduler.rescheduleAll(for: calendarService.timedEvents)
         }
 
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.calendarService.fetchTodayEvents()
-                self?.statusItemManager?.updateMenuBarText()
+                guard let self else { return }
+                self.calendarService.fetchTodayEvents()
+                self.statusItemManager?.updateMenuBarText()
+                self.notificationScheduler.rescheduleAll(for: self.calendarService.timedEvents)
+            }
+        }
+
+        eventStoreChangedObserver = NotificationCenter.default.addObserver(
+            forName: .EKEventStoreChanged,
+            object: calendarService.store,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.calendarService.fetchTodayEvents()
+                self.statusItemManager?.updateMenuBarText()
+                self.notificationScheduler.rescheduleAll(for: self.calendarService.timedEvents)
             }
         }
     }
@@ -106,6 +129,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        let timestamp = response.notification.request.content.userInfo["eventStartDate"] as? TimeInterval
+        Task { @MainActor in
+            if let timestamp,
+               let url = GoogleCalendarURL.dayView(for: Date(timeIntervalSince1970: timestamp)) {
+                NSWorkspace.shared.open(url)
+            } else if let url = GoogleCalendarURL.dayView(for: Date()) {
+                NSWorkspace.shared.open(url)
+            }
+            completionHandler()
+        }
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
+    }
+
     @objc private func quitApp() {
         NSApp.terminate(nil)
     }
@@ -113,6 +161,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         statusItemManager?.stopUpdating()
         refreshTimer?.invalidate()
+        notificationScheduler.cancelAll()
+        if let observer = eventStoreChangedObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
         closePanel()
     }
 }

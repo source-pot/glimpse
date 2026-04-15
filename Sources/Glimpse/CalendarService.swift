@@ -3,7 +3,7 @@ import Foundation
 
 @MainActor
 final class CalendarService: ObservableObject {
-    private let store = EKEventStore()
+    let store = EKEventStore()
     @Published var allDayEvents: [CalendarEvent] = []
     @Published var timedEvents: [CalendarEvent] = []
     @Published var accessGranted = false
