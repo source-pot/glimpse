@@ -57,10 +57,7 @@ struct EventListView: View {
     }
 
     private func openEvent(_ event: CalendarEvent) {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy/MM/dd"
-        let dateStr = dateFormatter.string(from: event.startDate)
-        if let url = URL(string: "https://calendar.google.com/calendar/r/day/\(dateStr)") {
+        if let url = GoogleCalendarURL.dayView(for: event.startDate) {
             NSWorkspace.shared.open(url)
         }
     }
