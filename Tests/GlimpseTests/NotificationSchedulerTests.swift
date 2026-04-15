@@ -12,7 +12,7 @@ import Foundation
         isAllDay: false
     )
 
-    let markers = NotificationScheduler.markers(for: event, now: now)
+    let markers = NotificationSchedulerLogic.markers(for: event, now: now)
 
     #expect(markers.count == 3)
     #expect(markers.map(\.minutesBefore) == [10, 5, 1])
@@ -34,7 +34,7 @@ import Foundation
         isAllDay: false
     )
 
-    let markers = NotificationScheduler.markers(for: event, now: now)
+    let markers = NotificationSchedulerLogic.markers(for: event, now: now)
 
     #expect(markers.map(\.minutesBefore) == [1])
 }
@@ -49,7 +49,7 @@ import Foundation
         isAllDay: true
     )
 
-    let markers = NotificationScheduler.markers(for: event, now: now)
+    let markers = NotificationSchedulerLogic.markers(for: event, now: now)
 
     #expect(markers.isEmpty)
 }
@@ -64,13 +64,13 @@ import Foundation
         isAllDay: false
     )
 
-    let markers = NotificationScheduler.markers(for: event, now: now)
+    let markers = NotificationSchedulerLogic.markers(for: event, now: now)
 
     #expect(markers.isEmpty)
 }
 
 @Test func testNotificationBodyPluralization() {
-    #expect(NotificationScheduler.body(title: "Standup", minutesBefore: 10) == "Standup starts in 10 minutes")
-    #expect(NotificationScheduler.body(title: "Standup", minutesBefore: 5) == "Standup starts in 5 minutes")
-    #expect(NotificationScheduler.body(title: "Standup", minutesBefore: 1) == "Standup starts in 1 minute")
+    #expect(NotificationSchedulerLogic.body(title: "Standup", minutesBefore: 10) == "Standup starts in 10 minutes")
+    #expect(NotificationSchedulerLogic.body(title: "Standup", minutesBefore: 5) == "Standup starts in 5 minutes")
+    #expect(NotificationSchedulerLogic.body(title: "Standup", minutesBefore: 1) == "Standup starts in 1 minute")
 }
